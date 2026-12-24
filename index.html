@@ -20,7 +20,8 @@ button.perigo{background:#b3261e}
 .nome{overflow-wrap:anywhere}
 ul{list-style:none;padding:0;margin:8px 0 0}
 li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #e4e8e2}
-li button{width:auto;margin:0;padding:4px 10px}
+li input{flex:1;min-width:0}
+li button{flex:none}
 .hide{display:none}
 #aviso{position:fixed;left:12px;right:12px;bottom:12px;max-width:480px;margin:0 auto;background:#222;color:#fff;padding:12px;border-radius:10px;text-align:center}
 .link{background:none;color:#cfe3d8;text-decoration:underline;font-weight:400}
@@ -33,7 +34,7 @@ li button{width:auto;margin:0;padding:4px 10px}
 <form class="card hide" id="telaEntrar">
   <b>Digite seu nome para entrar</b>
   <input id="nome" maxlength="20" autocomplete="off" required>
-  <button>Entrar no leilão</button>
+  <button>Entrar</button>
 </form>
 <form class="card hide" id="telaSenha">
   <b id="tituloSenha">Entrar como ADM</b>
@@ -42,34 +43,15 @@ li button{width:auto;margin:0;padding:4px 10px}
   <button type="button" class="sec" id="voltar">Voltar</button>
 </form>
 <div class="card hide" id="telaSaldo"><span class="nome" id="quem"></span><div class="grande" id="saldo"></div></div>
-<div class="card hide" id="telaRodada">
-  <div id="situacao"></div>
-  <h2 class="nome" id="produto"></h2>
-  <div class="grande" id="valor"></div>
-  <div class="nome" id="lider"></div>
-  <div id="botoes">
-    <div class="row"><button data-inc="10"></button><button data-inc="50"></button><button data-inc="100"></button></div>
-    <form class="row" id="formLance"><input id="outro" type="number" min="1" step="1" inputmode="numeric" placeholder="Outro valor" required><button>Dar lance</button></form>
-  </div>
-  <ul id="historico"></ul>
-</div>
 <div class="card hide" id="telaAdm">
-  <b>Painel do ADM</b>
-  <form id="formIniciar">
-    <input id="item" maxlength="80" placeholder="Produto a leiloar" required>
-    <input id="minimo" type="number" min="1" step="1" inputmode="numeric" placeholder="Lance mínimo" required>
-    <button>Iniciar rodada</button>
-  </form>
-  <div id="controles">
-    <button id="encerrar">Encerrar leilão (vende ao maior lance)</button>
-    <button class="sec" id="cancelar">Cancelar rodada</button>
-  </div>
-  <form id="formJogo">
-    <input id="inicial" type="number" min="1" step="1" inputmode="numeric" placeholder="Saldo inicial de cada um" required>
-    <button class="perigo">Começar novo jogo (apaga todos)</button>
-  </form>
+  <b id="total"></b>
+  <ul id="gente"></ul>
 </div>
-<div class="card hide" id="telaGente"><b id="total"></b><ul id="gente"></ul></div>
+<div class="card hide" id="telaHist"><b>Últimos descontos</b><ul id="historico"></ul></div>
+<form class="card hide" id="formJogo">
+  <input id="inicial" type="number" min="1" step="1" inputmode="numeric" placeholder="Saldo inicial de cada um" required>
+  <button class="perigo">Começar novo jogo (apaga todos)</button>
+</form>
 <button class="link" id="abrirAdm">Sou o ADM</button>
 <button class="link hide" id="sairAdm">Sair do ADM</button>
 </main>
@@ -108,10 +90,9 @@ function acao(fn, args){
 }
 function ver(id, s){ $(id).classList.toggle('hide', !s) }
 function din(v){ return '$ ' + Number(v).toLocaleString('pt-BR') }
-function linha(a, b, botao){
+function linha(a, b){
   var li=document.createElement('li'), x=document.createElement('span'), y=document.createElement('b');
   x.className='nome'; x.textContent=a; y.textContent=b; li.appendChild(x); li.appendChild(y);
-  if(botao) li.appendChild(botao);
   return li;
 }
 var ultimaLista = '';
@@ -120,39 +101,41 @@ function desenhar(){
   ver('carregando', false);
   ver('telaSenha', querAdm && !d.adm);
   ver('telaEntrar', !eu && !d.adm && !querAdm);
-  ver('telaSaldo', !!eu); ver('telaAdm', d.adm); ver('telaRodada', !!(eu||d.adm)); ver('telaGente', !!(eu||d.adm));
+  ver('telaSaldo', !!eu && !d.adm); ver('telaAdm', d.adm); ver('telaHist', d.adm); ver('formJogo', d.adm);
   ver('abrirAdm', !d.adm && !querAdm); ver('sairAdm', d.adm);
   $('tituloSenha').textContent = d.tem_senha ? 'Entrar como ADM' : 'Crie a senha do ADM (mínimo 6 caracteres)';
   if(eu){ $('quem').textContent = eu.nome + ', seu saldo é'; $('saldo').textContent = din(eu.saldo) }
-  var sit = {aberta:'🟢 Rodada aberta', vendida:'🏆 Vendido!', sem_lances:'Encerrado sem lances', cancelada:'Rodada cancelada'};
-  $('situacao').textContent = r ? sit[r.status] : 'Aguardando o ADM iniciar a rodada';
-  $('produto').textContent = r ? r.produto : '';
-  $('valor').textContent = !r ? '' : r.lance ? din(r.lance) : 'Mínimo ' + din(r.minimo);
-  $('lider').textContent = r && r.lider ? (aberta ? 'Na frente: ' : r.status==='vendida' ? 'Ganhou: ' : 'Último lance: ') + r.lider : '';
-  ver('botoes', !!(aberta && eu));
-  var liderando = eu && r && r.lider_id === eu.id;
-  [].forEach.call(document.querySelectorAll('[data-inc]'), function(b){
-    var v = r ? (r.lance ? r.lance + Number(b.dataset.inc) : Math.max(r.minimo, Number(b.dataset.inc))) : 0;
-    b.dataset.valor = v; b.textContent = din(v); b.disabled = !eu || liderando || v > eu.saldo;
+  if(!$('inicial').value && document.activeElement !== $('inicial')) $('inicial').value = d.saldo_inicial;
+  var chave = JSON.stringify([d.jogadores, d.movimentos, d.adm]);
+  if(chave === ultimaLista) return;
+  ultimaLista = chave;
+  var digitado = {}, foco = document.activeElement && document.activeElement.dataset.id;
+  [].forEach.call($('gente').querySelectorAll('input'), function(i){ digitado[i.dataset.id] = i.value });
+  $('total').textContent = 'Participantes (' + d.jogadores.length + ')';
+  $('gente').textContent='';
+  d.jogadores.forEach(function(j){
+    var li = linha(j.nome, din(j.saldo)), f = document.createElement('form');
+    li.style.flexWrap='wrap'; f.className='row'; f.style.width='100%';
+    var i = document.createElement('input'); i.type='number'; i.min=1; i.step=1; i.required=true; i.inputMode='numeric';
+    i.placeholder='Valor do lance'; i.dataset.id=j.id; i.value=digitado[j.id]||'';
+    var ok = botao('Descontar'); var rem = botao('✕','sec'); rem.type='button'; rem.title='Remover';
+    f.appendChild(i); f.appendChild(ok); f.appendChild(rem); li.appendChild(f);
+    f.onsubmit = function(e){ e.preventDefault(); var v = Math.floor(Number(i.value));
+      if(confirm('Descontar ' + din(v) + ' de ' + j.nome + '?'))
+        acao('adm_abater', {p_adm:adm, p_jogador:j.id, p_valor:v}).then(function(r){
+          if(r!==false){ var c=$('gente').querySelector('input[data-id="'+j.id+'"]'); if(c) c.value='' } }) };
+    rem.onclick = function(){ if(confirm('Remover ' + j.nome + '?')) acao('adm_remover', {p_adm:adm, p_jogador:j.id}) };
+    $('gente').appendChild(li);
+    if(foco == j.id) i.focus();
   });
   $('historico').textContent='';
-  d.lances.forEach(function(l){ $('historico').appendChild(linha(l.nome, din(l.valor))) });
-  ver('formIniciar', !aberta); ver('controles', !!aberta); ver('formJogo', !aberta);
-  if(!$('inicial').value && document.activeElement !== $('inicial')) $('inicial').value = d.saldo_inicial;
-  var chave = JSON.stringify([d.jogadores, d.adm]);
-  if(chave !== ultimaLista){
-    ultimaLista = chave;
-    $('total').textContent = 'Participantes (' + d.jogadores.length + ')';
-    $('gente').textContent='';
-    d.jogadores.forEach(function(j){
-      var b=null;
-      if(d.adm){ b=document.createElement('button'); b.className='sec'; b.textContent='Remover';
-        b.onclick=function(){ if(confirm('Remover ' + j.nome + '?')) acao('adm_remover', {p_adm:adm, p_jogador:j.id}) } }
-      $('gente').appendChild(linha(j.nome, din(j.saldo), b));
-    });
-  }
+  d.movimentos.forEach(function(m){
+    var u = botao('Desfazer','sec');
+    u.onclick = function(){ if(confirm('Devolver ' + din(m.valor) + ' para ' + m.nome + '?')) acao('adm_desfazer', {p_adm:adm, p_movimento:m.id}) };
+    var li = linha(m.nome, din(m.valor)); li.appendChild(u); $('historico').appendChild(li);
+  });
 }
-function lance(v){ acao('dar_lance', {p_token:token, p_rodada:dados.rodada.id, p_valor:v}) }
+function botao(t,c){ var b=document.createElement('button'); b.textContent=t; b.style.width='auto'; b.style.marginTop='8px'; if(c) b.className=c; return b }
 $('telaEntrar').onsubmit=function(e){ e.preventDefault();
   acao('entrar', {p_nome:$('nome').value}).then(function(r){ if(r){token=r.token; gravar('leilao_jogador',token); atualizar()} }) };
 $('telaSenha').onsubmit=function(e){ e.preventDefault();
@@ -162,18 +145,6 @@ $('telaSenha').onsubmit=function(e){ e.preventDefault();
 $('abrirAdm').onclick=function(){ querAdm=true; if(dados) desenhar() };
 $('voltar').onclick=function(){ querAdm=false; if(dados) desenhar() };
 $('sairAdm').onclick=function(){ adm=null; gravar('leilao_adm',null); atualizar() };
-[].forEach.call(document.querySelectorAll('[data-inc]'), function(b){ b.onclick=function(){ lance(Number(b.dataset.valor)) } });
-$('formLance').onsubmit=function(e){ e.preventDefault(); lance(Math.floor(Number($('outro').value))); $('outro').value='' };
-$('formIniciar').onsubmit=function(e){ e.preventDefault();
-  acao('adm_iniciar', {p_adm:adm, p_produto:$('item').value, p_minimo:Math.floor(Number($('minimo').value))})
-  .then(function(r){ if(r!==false){$('item').value=''} }) };
-function encerrar(cancela){
-  var r=dados.rodada;
-  var texto = cancela ? 'Cancelar esta rodada?' : r.lider ? 'Vender para ' + r.lider + ' por ' + din(r.lance) + '?' : 'Encerrar sem nenhum lance?';
-  if(confirm(texto)) acao('adm_encerrar', {p_adm:adm, p_rodada:r.id, p_cancelar:cancela, p_lance_visto:r.lance});
-}
-$('encerrar').onclick=function(){encerrar(false)};
-$('cancelar').onclick=function(){encerrar(true)};
 $('formJogo').onsubmit=function(e){ e.preventDefault();
   if(confirm('Apagar todos os participantes e rodadas?')) acao('adm_novo_jogo', {p_adm:adm, p_saldo:Math.floor(Number($('inicial').value))}) };
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) atualizar() });
