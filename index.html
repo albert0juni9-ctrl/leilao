@@ -82,10 +82,9 @@ li small{display:block;color:#93b3a8}
 <form class="card hide" id="formJogo">
   <b>Dividir $ 100.000</b>
   <input id="presentes" type="number" min="1" step="1" inputmode="numeric" placeholder="Total de presentes">
-  <input id="pessoas" type="number" min="1" step="1" inputmode="numeric" placeholder="Total de participantes">
+  <input id="pessoas" type="number" min="1" step="1" inputmode="numeric" placeholder="Total de participantes" required>
   <p id="calculo"></p>
-  <label for="inicial">Saldo de cada um</label>
-  <input id="inicial" type="number" min="1" step="1" inputmode="numeric" placeholder="Saldo inicial de cada um" required>
+  <input id="inicial" type="hidden">
   <button class="perigo">Novo jogo (volta o saldo de todos)</button>
 </form>
 <button class="link" id="abrirAdm">Sou o ADM</button>
@@ -142,7 +141,6 @@ function desenhar(){
   $('tituloSenha').textContent = d.tem_senha ? 'Entrar como ADM' : 'Crie a senha do ADM (mínimo 6 caracteres)';
   if(eu){ $('quem').textContent = eu.nome + ' ✨'; $('saldo').textContent = $('disponivel').textContent = din(eu.saldo);
     $('saiu').textContent = din(d.saiu || 0); extrato(d); animar(d) }
-  if(!$('inicial').value && document.activeElement !== $('inicial')) $('inicial').value = d.saldo_inicial;
   var chave = JSON.stringify([d.jogadores, d.movimentos, d.adm]);
   if(chave === ultimaLista) return;
   ultimaLista = chave;
@@ -212,6 +210,7 @@ $('formAvulso').onsubmit=function(e){ e.preventDefault();
   acao('entrar', {p_nome:$('avulso').value}).then(function(r){ if(r) $('avulso').value='' }) };
 function calcular(){
   var n=Math.floor(Number($('pessoas').value)), p=Math.floor(Number($('presentes').value)), c=$('calculo');
+  $('inicial').value='';
   if(!(n>0)){ c.textContent=''; return }
   var cada=Math.floor(100000/n/100)*100;
   if(cada<1){ c.textContent='Participantes demais.'; return }
@@ -231,7 +230,8 @@ $('telaSenha').onsubmit=function(e){ e.preventDefault();
 $('abrirAdm').onclick=function(){ querAdm=true; if(dados) desenhar() };
 $('voltar').onclick=function(){ querAdm=false; if(dados) desenhar() };
 $('sairAdm').onclick=function(){ adm=null; gravar('leilao_adm',null); atualizar() };
-$('formJogo').onsubmit=function(e){ e.preventDefault();
+$('formJogo').onsubmit=function(e){ e.preventDefault(); calcular();
+  if(!$('inicial').value) return avisar('Confira o total de participantes.');
   if(confirm('Voltar o saldo de todos para ' + din($('inicial').value) + '?')) acao('adm_novo_jogo', {p_adm:adm, p_saldo:Math.floor(Number($('inicial').value))}) };
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) atualizar() });
 atualizar();
