@@ -3,33 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Banco do Leilão</title>
+<title>Novaes Bank</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0f3d2e;color:#1d2420;padding:12px}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0e1d1d;color:#fff;padding:14px;min-height:100vh}
 main{max-width:480px;margin:0 auto}
-h1{color:#fff;font-size:22px;text-align:center;margin:8px 0 14px}
-.card{background:#fffdf5;border-radius:14px;padding:16px;margin-bottom:12px}
-input,button{font:inherit;width:100%;padding:13px;border-radius:10px;border:1px solid #b9c2ba;margin-top:8px}
-button{background:#14794f;color:#fff;border:0;font-weight:700;cursor:pointer}
-button:disabled{opacity:.4}
-button.sec{background:#e4e8e2;color:#1d2420}
-button.perigo{background:#b3261e}
+header{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+header i{width:52px;height:52px;border-radius:14px;background:#1d3a35;display:flex;align-items:center;justify-content:center}
+h1{font-size:21px;margin:0}
+header small{color:#93b3a8}
+.card{background:#1b2a2a;border:1px solid #33484a;border-radius:20px;padding:18px;margin-bottom:12px}
+#telaSaldo{background:#1d3833;border-color:#4d7a6c;padding:22px}
+.rotulo{color:#b6d3c8;font-size:14px;text-transform:uppercase}
+.grande{font-size:42px;font-weight:800;margin:10px 0}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#b6d3c8}
+.ativo{background:#174b36;color:#4be38a;border-radius:20px;padding:4px 12px;font-size:13px}
+.duas{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #4d7a6c;margin-top:16px;padding-top:16px}
+.duas div:last-child{text-align:right}
+.duas b{display:block;font-size:20px;margin-top:6px}
+input,button{font:inherit;width:100%;padding:13px;border-radius:12px;border:1px solid #3d5757;margin-top:8px}
+input{background:#0e1d1d;color:#fff}
+button{background:#7ee8b4;color:#08211a;border:0;font-weight:700;cursor:pointer}
+button.sec{background:#2c4141;color:#fff}
+button.perigo{background:#b3261e;color:#fff}
 .row{display:flex;gap:8px}
-.grande{font-size:34px;font-weight:800;margin:4px 0}
-.nome{overflow-wrap:anywhere}
+.nome{overflow-wrap:anywhere;min-width:0}
 ul{list-style:none;padding:0;margin:8px 0 0}
-li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #e4e8e2}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #33484a}
 li input{flex:1;min-width:0}
 li button{flex:none}
-.hide{display:none}
-#aviso{position:fixed;left:12px;right:12px;bottom:12px;max-width:480px;margin:0 auto;background:#222;color:#fff;padding:12px;border-radius:10px;text-align:center}
-.link{background:none;color:#cfe3d8;text-decoration:underline;font-weight:400}
+li small{display:block;color:#93b3a8}
+.menos{color:#ff8f87;white-space:nowrap}
+.hide{display:none!important}
+#aviso{position:fixed;left:12px;right:12px;bottom:12px;max-width:480px;margin:0 auto;background:#fff;color:#111;padding:12px;border-radius:10px;text-align:center;z-index:3}
+.link{background:none;color:#93b3a8;text-decoration:underline;font-weight:400}
+#festa{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(5,15,14,.92);overflow:hidden;pointer-events:none;animation:sumir 3.4s forwards}
+#festa .icone{font-size:86px;animation:pular .7s cubic-bezier(.2,1.6,.4,1) both}
+#festa.ganhou .icone{animation:martelo .8s ease both}
+#festa h2{font-size:32px;margin:10px 16px;animation:pular .6s .15s both}
+#festa p{font-size:38px;font-weight:800;margin:0;color:#7ee8b4;animation:pular .6s .3s both}
+#festa.ganhou p{color:#ff8f87;animation:cair 1.8s .9s both}
+#festa span{position:absolute;top:-40px;font-size:26px;animation:chover 2.2s linear both}
+@keyframes sumir{0%{opacity:0}6%,85%{opacity:1}100%{opacity:0}}
+@keyframes pular{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes martelo{0%{transform:rotate(-70deg) scale(.4)}55%{transform:rotate(25deg) scale(1.2)}100%{transform:none}}
+@keyframes cair{0%{transform:scale(0)}30%,50%{transform:none}100%{transform:translateY(36px);opacity:.5}}
+@keyframes chover{to{transform:translateY(110vh) rotate(360deg)}}
 </style>
 </head>
 <body>
 <main>
-<h1>🔨 Banco do Leilão</h1>
+<header><i><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7ee8b4" stroke-width="2" stroke-linejoin="round"><path d="M3 9l9-6 9 6zM6 12v6M12 12v6M18 12v6M3 21h18"/></svg></i><div><h1>NOVAES BANK</h1><small>BANCO OFICIAL DO LEILÃO</small></div></header>
 <div class="card" id="carregando">Conectando...</div>
 <form class="card hide" id="telaEntrar">
   <b>Digite seu nome para entrar</b>
@@ -42,7 +66,13 @@ li button{flex:none}
   <button>Entrar</button>
   <button type="button" class="sec" id="voltar">Voltar</button>
 </form>
-<div class="card hide" id="telaSaldo"><span class="nome" id="quem"></span><div class="grande" id="saldo"></div></div>
+<div class="card hide" id="telaSaldo">
+  <div class="rotulo">Patrimônio disponível</div>
+  <div class="grande" id="saldo"></div>
+  <div class="topo"><span class="nome" id="quem"></span><span class="ativo">ATIVO</span></div>
+  <div class="duas"><div>Disponível<b id="disponivel"></b></div><div>Já saiu<b id="saiu"></b></div></div>
+</div>
+<div class="card hide" id="telaExtrato"><b>Extrato</b><ul id="extrato"></ul></div>
 <div class="card hide" id="telaAdm">
   <b id="total"></b>
   <ul id="gente"></ul>
@@ -101,10 +131,11 @@ function desenhar(){
   ver('carregando', false);
   ver('telaSenha', querAdm && !d.adm);
   ver('telaEntrar', !eu && !d.adm && !querAdm);
-  ver('telaSaldo', !!eu && !d.adm); ver('telaAdm', d.adm); ver('telaHist', d.adm); ver('formJogo', d.adm);
+  ver('telaSaldo', !!eu && !d.adm); ver('telaExtrato', !!eu && !d.adm); ver('telaAdm', d.adm); ver('telaHist', d.adm); ver('formJogo', d.adm);
   ver('abrirAdm', !d.adm && !querAdm); ver('sairAdm', d.adm);
   $('tituloSenha').textContent = d.tem_senha ? 'Entrar como ADM' : 'Crie a senha do ADM (mínimo 6 caracteres)';
-  if(eu){ $('quem').textContent = eu.nome + ', seu saldo é'; $('saldo').textContent = din(eu.saldo) }
+  if(eu){ $('quem').textContent = eu.nome + ' ✨'; $('saldo').textContent = $('disponivel').textContent = din(eu.saldo);
+    $('saiu').textContent = din(d.saiu || 0); extrato(d); animar(d) }
   if(!$('inicial').value && document.activeElement !== $('inicial')) $('inicial').value = d.saldo_inicial;
   var chave = JSON.stringify([d.jogadores, d.movimentos, d.adm]);
   if(chave === ultimaLista) return;
@@ -134,6 +165,41 @@ function desenhar(){
     u.onclick = function(){ if(confirm('Devolver ' + din(m.valor) + ' para ' + m.nome + '?')) acao('adm_desfazer', {p_adm:adm, p_movimento:m.id}) };
     var li = linha(m.nome, din(m.valor)); li.appendChild(u); $('historico').appendChild(li);
   });
+}
+function extrato(d){
+  var u=$('extrato'); u.textContent='';
+  if(!d.extrato || !d.extrato.length){ var v=document.createElement('li'); v.textContent='Nenhuma movimentação neste jogo.'; u.appendChild(v); return }
+  d.extrato.forEach(function(m){
+    var li=linha('Arremate', '- ' + din(m.valor)), h=document.createElement('small');
+    h.textContent=new Date(m.criado).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    li.firstChild.appendChild(h); li.lastChild.className='menos'; u.appendChild(li);
+  });
+}
+var visto = null;
+try{ visto = JSON.parse(ler('leilao_visto')) }catch(e){}
+function animar(d){
+  if(!d.extrato) return;
+  var ids = d.extrato.map(function(m){return m.id});
+  var agora = {eu:d.eu.id, jogo:d.jogo, ids:ids};
+  if(visto && visto.eu === agora.eu){
+    if(visto.jogo !== d.jogo) festa('nova', '🔔', 'Nova rodada!', din(d.eu.saldo), '💰');
+    else {
+      var novos = d.extrato.filter(function(m){ return m.id > Math.max.apply(null, [0].concat(visto.ids)) });
+      var total = novos.reduce(function(t,m){ return t + m.valor }, 0);
+      var voltou = visto.ids.some(function(i){ return ids.indexOf(i) < 0 }) && visto.ids.length <= 29;
+      if(total) festa('ganhou', '🔨', 'Você arrematou!', '- ' + din(total), '🎉');
+      else if(voltou) festa('volta', '↩️', 'Valor devolvido', din(d.eu.saldo), '🪙');
+    }
+  }
+  visto = agora; gravar('leilao_visto', JSON.stringify(agora));
+}
+function festa(tipo, icone, titulo, valor, chuva){
+  var velha=$('festa'); if(velha) velha.remove();
+  var f=document.createElement('div'); f.id='festa'; f.className=tipo;
+  [['div',icone,'icone'],['h2',titulo],['p',valor]].forEach(function(x){ var e=document.createElement(x[0]); e.textContent=x[1]; if(x[2]) e.className=x[2]; f.appendChild(e) });
+  for(var i=0;i<18;i++){ var c=document.createElement('span'); c.textContent=chuva; c.style.left=(Math.random()*95)+'%'; c.style.animationDelay=(Math.random()*1.2)+'s'; f.appendChild(c) }
+  document.body.appendChild(f);
+  setTimeout(function(){ f.remove() }, 3500);
 }
 function botao(t,c){ var b=document.createElement('button'); b.textContent=t; b.style.width='auto'; b.style.marginTop='8px'; if(c) b.className=c; return b }
 $('telaEntrar').onsubmit=function(e){ e.preventDefault();
