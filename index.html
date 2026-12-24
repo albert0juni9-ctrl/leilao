@@ -80,6 +80,11 @@ li small{display:block;color:#93b3a8}
 </div>
 <div class="card hide" id="telaHist"><b>Últimos descontos</b><ul id="historico"></ul></div>
 <form class="card hide" id="formJogo">
+  <b>Dividir $ 100.000</b>
+  <input id="presentes" type="number" min="1" step="1" inputmode="numeric" placeholder="Total de presentes">
+  <input id="pessoas" type="number" min="1" step="1" inputmode="numeric" placeholder="Total de participantes">
+  <p id="calculo"></p>
+  <label for="inicial">Saldo de cada um</label>
   <input id="inicial" type="number" min="1" step="1" inputmode="numeric" placeholder="Saldo inicial de cada um" required>
   <button class="perigo">Novo jogo (volta o saldo de todos)</button>
 </form>
@@ -205,6 +210,18 @@ function festa(tipo, icone, titulo, valor, chuva){
 function botao(t,c){ var b=document.createElement('button'); b.textContent=t; b.style.width='auto'; b.style.marginTop='8px'; if(c) b.className=c; return b }
 $('formAvulso').onsubmit=function(e){ e.preventDefault();
   acao('entrar', {p_nome:$('avulso').value}).then(function(r){ if(r) $('avulso').value='' }) };
+function calcular(){
+  var n=Math.floor(Number($('pessoas').value)), p=Math.floor(Number($('presentes').value)), c=$('calculo');
+  if(!(n>0)){ c.textContent=''; return }
+  var cada=Math.floor(100000/n/100)*100;
+  if(cada<1){ c.textContent='Participantes demais.'; return }
+  $('inicial').value=cada;
+  var t='Cada um recebe ' + din(cada) + '.';
+  if(p>0){ var media=Math.floor(cada*n/p); t+=' Média por presente: ' + din(media) + '.';
+    if(media<1000) t+=' Atenção: não dá para todos os presentes começarem em $ 1.000.' }
+  c.textContent=t;
+}
+$('pessoas').oninput=$('presentes').oninput=calcular;
 $('telaEntrar').onsubmit=function(e){ e.preventDefault();
   acao('entrar', {p_nome:$('nome').value}).then(function(r){ if(r){token=r.token; gravar('leilao_jogador',token); atualizar()} }) };
 $('telaSenha').onsubmit=function(e){ e.preventDefault();
