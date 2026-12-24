@@ -50,7 +50,7 @@ li button{flex:none}
 <div class="card hide" id="telaHist"><b>Últimos descontos</b><ul id="historico"></ul></div>
 <form class="card hide" id="formJogo">
   <input id="inicial" type="number" min="1" step="1" inputmode="numeric" placeholder="Saldo inicial de cada um" required>
-  <button class="perigo">Começar novo jogo (apaga todos)</button>
+  <button class="perigo">Novo jogo (volta o saldo de todos)</button>
 </form>
 <button class="link" id="abrirAdm">Sou o ADM</button>
 <button class="link hide" id="sairAdm">Sair do ADM</button>
@@ -146,7 +146,7 @@ $('abrirAdm').onclick=function(){ querAdm=true; if(dados) desenhar() };
 $('voltar').onclick=function(){ querAdm=false; if(dados) desenhar() };
 $('sairAdm').onclick=function(){ adm=null; gravar('leilao_adm',null); atualizar() };
 $('formJogo').onsubmit=function(e){ e.preventDefault();
-  if(confirm('Apagar todos os participantes e rodadas?')) acao('adm_novo_jogo', {p_adm:adm, p_saldo:Math.floor(Number($('inicial').value))}) };
+  if(confirm('Voltar o saldo de todos para ' + din($('inicial').value) + '?')) acao('adm_novo_jogo', {p_adm:adm, p_saldo:Math.floor(Number($('inicial').value))}) };
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) atualizar() });
 atualizar();
 </script>
