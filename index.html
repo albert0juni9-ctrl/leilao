@@ -75,6 +75,7 @@ li small{display:block;color:#93b3a8}
 <div class="card hide" id="telaExtrato"><b>Extrato</b><ul id="extrato"></ul></div>
 <div class="card hide" id="telaAdm">
   <b id="total"></b>
+  <form class="row" id="formAvulso"><input id="avulso" maxlength="20" placeholder="Nome de quem está sem celular" autocomplete="off" required><button style="width:auto">Adicionar</button></form>
   <ul id="gente"></ul>
 </div>
 <div class="card hide" id="telaHist"><b>Últimos descontos</b><ul id="historico"></ul></div>
@@ -202,6 +203,8 @@ function festa(tipo, icone, titulo, valor, chuva){
   setTimeout(function(){ f.remove() }, 3500);
 }
 function botao(t,c){ var b=document.createElement('button'); b.textContent=t; b.style.width='auto'; b.style.marginTop='8px'; if(c) b.className=c; return b }
+$('formAvulso').onsubmit=function(e){ e.preventDefault();
+  acao('entrar', {p_nome:$('avulso').value}).then(function(r){ if(r) $('avulso').value='' }) };
 $('telaEntrar').onsubmit=function(e){ e.preventDefault();
   acao('entrar', {p_nome:$('nome').value}).then(function(r){ if(r){token=r.token; gravar('leilao_jogador',token); atualizar()} }) };
 $('telaSenha').onsubmit=function(e){ e.preventDefault();
